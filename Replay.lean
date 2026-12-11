@@ -1,0 +1,12 @@
+module
+
+import E11Paper1.OriginalFinalT1
+import E11Paper1.OriginalPencilPointedGerm
+
+#print axioms E11Paper1.OriginalFinalT1.complete
+#print axioms E11Paper1.OriginalFinalT1.centralFiber
+
+#check E11Paper1.originalE11GlobalOriginCompletionEquiv
+#print axioms E11Paper1.originalE11GlobalOriginCompletionEquiv_quartic
+#print axioms E11Paper1.originalE11GlobalOriginCompletionEquiv_parameter
+#print axioms E11Paper1.originalE11GlobalOriginCompletionEquiv_fullParameter

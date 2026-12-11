@@ -1,0 +1,28 @@
+name = "e11_quadratic_central_fiber"
+version = "0.1.0"
+defaultTargets = ["Replay"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "E11Paper1"
+globs = ["E11Paper1.+"]
+[[lean_lib]]
+name = "Replay"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "PalomarStatement"
+[[lean_lib]]
+name = "PalomarPencil"
+[[lean_lib]]
+name = "PalomarGeometry"
+[[lean_lib]]
+name = "PalomarGerm"
+[[lean_lib]]
+name = "PalomarSolution"

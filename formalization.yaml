@@ -1,0 +1,68 @@
+version: "v0.4"
+
+project:
+  name: "A quadratic model with strict normal crossings for an explicit toric pencil"
+  description: >-
+    The construction glues a smooth model of the quadratic base change of
+    an explicit four-dimensional toric pencil. Its atlas covers the full
+    target, including the locus where the exceptional sparse coefficient
+    vanishes. The reduced scheme-theoretic central fiber has strict normal
+    crossings, with the local branches matched to its global irreducible
+    components. The pointed comparison on the original pencil identifies
+    its completed local ring with that of the simultaneous sign quotient
+    and sends the original parameter to minus the quartic divided by the
+    sparse coefficient.
+  authors: ["Juan Pablo Traverso Gianini"]
+  responsible_maintainers: ["Juan Pablo Traverso Gianini"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Quadratic Model with Strict Normal Crossings for an Explicit Toric Pencil"
+    authors: ["Juan Pablo Traverso Gianini"]
+    type: "paper"
+    location: "Theorem 2.1 and Proposition 4.1 in 01_manuscript/note-en.pdf"
+    relationship: "formalizes"
+    note: "The source map records the extraction from revision R261 of E11."
+
+classification:
+  arxiv: ["math.AG"]
+  msc2020: ["14M25"]
+
+status:
+  scope: >-
+    The quadratic model, its literal central fiber, and the pointed
+    comparison on the original base. The joint result builds under Lean
+    4.35.0.
+  main_results:
+    - declaration: E11Palomar.quadratic_model_and_pointed_germ
+      file: PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: "Author-led development of the mathematical argument and its statement."
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "Extraction, Lean port, proof repairs, and independent Comparator interface."
+  notes: >-
+    The source manifest identifies the original formal development. It
+    retains its original digests alongside hashes of the portable sources.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    The local Lean build and axiom audit covered the joint declaration,
+    the global quadratic atlas, the central fiber, and the pointed parameter
+    map. Independent Comparator verification is pending.
+
+alignment:
+  namespace: "E11Palomar"
+  statements:
+    - source: "Theorem 2.1 and Proposition 4.1"
+      lean: "E11Palomar.quadratic_model_and_pointed_germ"
+      module: "PalomarSolution.lean"
+      status: "proved"
+      note: "The joint declaration compiles and uses only the three axioms listed above."
