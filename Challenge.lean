@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Data.Complex.Basic
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
@@ -8,7 +9,11 @@ public import Mathlib.AlgebraicGeometry.Normalization
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import Mathlib.Tactic
+public import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -366,6 +371,8 @@ def ground : ParameterLine ⟶ Spec (CommRingCat.of ℂ) :=
 
 /-- Global quadratic construction. Its overlaps are Cartesian, and its
 normalization is the relative integral normalization of the displayed map. -/
+abbrev sectorChartIndex (i : Option (Fin 10)) : Fin 11 := i.elim 0 Fin.succ
+
 structure QuadraticModel (Y : Pencil) where
   scheme : Scheme
   comparison : scheme ⟶ QuadraticFamily Y
@@ -374,15 +381,38 @@ structure QuadraticModel (Y : Pencil) where
   smooth : Smooth (comparison ≫ quadraticParameter Y ≫ ground)
   sector : Option (Fin 10) → Scheme
   sectorInclusion : ∀ i, sector i ⟶ scheme
+  sectorOpen : ∀ i, IsOpenImmersion (sectorInclusion i)
+  sectorCovered : ∀ x : scheme, ∃ i y, sectorInclusion i y = x
+  sectorProjection : ∀ i, sector i ⟶ Chart (sectorChartIndex i)
+  sectorOverOriginal : ∀ i, sectorProjection i ≫ Y.chart (sectorChartIndex i) =
+    sectorInclusion i ≫ comparison ≫ quadraticProjection Y
   overlapScheme : Option (Fin 10) → Option (Fin 10) → Scheme
   overlapLeg : ∀ i j, overlapScheme i j ⟶ sector i
   transition : ∀ i j, overlapScheme i j ≅ overlapScheme j i
   overlapCartesian : ∀ i j, IsPullback (overlapLeg i j)
     ((transition i j).hom ≫ overlapLeg j i) (sectorInclusion i) (sectorInclusion j)
+  overlapOpen : ∀ i j, IsOpenImmersion (overlapLeg i j)
+  transitionReverse : ∀ i j, (transition i j).inv = (transition j i).hom
+  overlapToFace : ∀ i j, overlapScheme i j ⟶ Overlap (sectorChartIndex i) (sectorChartIndex j)
+  overlapLeftOnFace : ∀ i j, overlapToFace i j ≫ overlapLeft (sectorChartIndex i) (sectorChartIndex j) =
+    overlapLeg i j ≫ sectorProjection i
+  overlapRightOnFace : ∀ i j, overlapToFace i j ≫ overlapRight (sectorChartIndex i) (sectorChartIndex j) =
+    (transition i j).hom ≫ overlapLeg j i ≫ sectorProjection j
   tripleTransition : ∀ i j k, Limits.pullback (overlapLeg i j) (overlapLeg i k) ⟶
     Limits.pullback (overlapLeg j k) (overlapLeg j i)
+  tripleProjection : ∀ i j k, tripleTransition i j k ≫ Limits.pullback.snd _ _ =
+    Limits.pullback.fst _ _ ≫ (transition i j).hom
   tripleCocycle : ∀ i j k,
     tripleTransition i j k ≫ tripleTransition j k i ≫ tripleTransition k i j = 𝟙 _
+  normalizationTarget : Option (Fin 10) → (QuadraticFamily Y).Opens
+  normalizationTargetAffine : ∀ i, IsAffineOpen (normalizationTarget i)
+  normalizationTargetCovered : ∀ z : QuadraticFamily Y, ∃ i, z ∈ normalizationTarget i
+  absoluteSections : ∀ i, Γ(comparison.normalization,
+      comparison.fromNormalization ⁻¹ᵁ normalizationTarget i) ≅
+    CommRingCat.of (integralClosure Γ(QuadraticFamily Y, normalizationTarget i)
+      (FractionRing Γ(QuadraticFamily Y, normalizationTarget i)))
+  absoluteSectionsOverBase : ∀ i, comparison.fromNormalization.app (normalizationTarget i) ≫
+    (absoluteSections i).hom = CommRingCat.ofHom (algebraMap _ _)
   normalizationChart : Option (Fin 10) → Scheme
   normalizationInclusion : ∀ i, normalizationChart i ⟶ comparison.normalization
   normalizationCovered : ∀ x : comparison.normalization, ∃ i y, normalizationInclusion i y = x
@@ -394,6 +424,11 @@ structure QuadraticModel (Y : Pencil) where
   atlasIndex : Type
   atlas : atlasIndex → Scheme
   atlasInclusion : ∀ a, atlas a ⟶ scheme
+  atlasSector : atlasIndex → Option (Fin 10)
+  atlasInSector : ∀ a, atlas a ⟶ sector (atlasSector a)
+  atlasFactor : ∀ a, atlasInSector a ≫ sectorInclusion (atlasSector a) = atlasInclusion a
+  sectorAtlasCovered : ∀ i (x : sector i), ∃ a y, atlasSector a = i ∧
+    atlasInclusion a y = sectorInclusion i x
   atlasAffine : ∀ a, IsAffine (atlas a)
   atlasOpen : ∀ a, IsOpenImmersion (atlasInclusion a)
   sourceCovered : ∀ x : scheme, ∃ a y, atlasInclusion a y = x

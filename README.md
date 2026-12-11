@@ -23,13 +23,22 @@ and original parameter under the pointed-germ comparison. The source
 manifest records provenance from the original Lean 4.28.0 snapshot. The
 Lean 4.35.0 replay, challenge, and solution build successfully.
 
-The Palomar submission compares
-`E11Palomar.quadratic_model_and_pointed_germ` in `Challenge.lean` and
-`PalomarSolution.lean`. The statement includes the global quadratic model,
-coverage over the exceptional locus where $B=0$, the scheme-theoretic
-strict normal crossings fiber, and the pointed completion on the original
-base. The local axiom audit of the joint result reports `propext`,
-`Classical.choice`, and `Quot.sound`. Independent Comparator verification
-is pending.
+## Statement and construction
+
+Palomar compares `E11Palomar.quadratic_model_and_pointed_germ` in
+`Challenge.lean` and `PalomarSolution.lean`. The statement includes a
+covering sector atlas, its Cartesian intersections over the original
+pencil's face maps, the triple projection and cocycle identities, and
+the identification over the base of the normalization section rings
+with integral closures in total fraction rings. It also includes
+coverage over $B=0$, the scheme-theoretic strict normal crossings
+fiber, and the pointed completion on the original base.
+
+The proof supplies the sector schemes and transition maps constructed
+in the note through `PalomarGeometry.quadraticModel`. The compared
+existence statement specifies their geometric properties and
+compatibility over the fixed target face maps. The note gives their
+coordinate presentations. The local axiom audit checks the joint
+declaration against `propext`, `Classical.choice`, and `Quot.sound`.
 
 The release contains the research note and the local Lean modules imported by the replay, challenge, and solution. To verify an individual source digest, hash its committed Git blob (for example, `git show HEAD:E11Paper1/OriginalFinalT1.lean | sha256sum` in a byte-preserving shell). The manuscript manifest uses the same convention.

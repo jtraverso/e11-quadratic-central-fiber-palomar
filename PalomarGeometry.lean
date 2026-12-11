@@ -78,6 +78,71 @@ def literalCentralFiber : LiteralSNC OriginalFinalGlobalGlue.parameter where
 open OriginalFinalGlobalGlue (Model toGlobalQuadratic)
 open OriginalFinalRelativeNormalization (Normalization)
 
+def reducedToOriginal (i : OriginalReducedCoverIndex) :
+    OriginalReducedCoverChart i ⟶ Chart (sectorChartIndex i) := by
+  cases i with
+  | none => exact originalPencilOpenGraphSpec 0
+  | some j => exact 𝟙 _
+
+theorem reducedToOriginal_over (i : OriginalReducedCoverIndex) :
+    reducedToOriginal i ≫ originalPencil.chart (sectorChartIndex i) = originalReducedCoverι i := by
+  cases i with
+  | none => rfl
+  | some j => exact Category.id_comp _
+
+def sectorProjection (i : OriginalReducedCoverIndex) :
+    OriginalFinalSectors.Model i ⟶ Chart (sectorChartIndex i) :=
+  (OriginalFinalSectors.member i).toTarget ≫
+    pullback.fst (originalReducedCoverι i) originalPencilGlobalQuadraticProjection ≫
+    reducedToOriginal i
+
+theorem sectorOverOriginal (i : OriginalReducedCoverIndex) :
+    sectorProjection i ≫ originalPencil.chart (sectorChartIndex i) =
+      OriginalFinalGlobalGlue.ι i ≫ toGlobalQuadratic ≫ quadraticProjection originalPencil := by
+  let f := (OriginalFinalSectors.member i).toTarget
+  let p := originalPencilGlobalQuadraticProjection
+  let g := originalReducedCoverι i
+  let u := pullback.fst g p
+  let v := pullback.snd g p
+  let j := OriginalFinalGlobalGlue.ι i
+  let k := originalPencil.chart (sectorChartIndex i)
+  let r := reducedToOriginal i
+  change (f ≫ u ≫ r) ≫ k = j ≫ toGlobalQuadratic ≫ p
+  calc
+    _ = f ≫ u ≫ r ≫ k := (Category.assoc f (u ≫ r) k).trans
+      (congrArg (fun m => f ≫ m) (Category.assoc u r k))
+    _ = f ≫ v ≫ p := congrArg (fun m => f ≫ m)
+      ((congrArg (fun m => u ≫ m) (reducedToOriginal_over i)).trans pullback.condition)
+    _ = (f ≫ v) ≫ p := (Category.assoc f v p).symm
+    _ = (j ≫ toGlobalQuadratic) ≫ p :=
+      congrArg (fun m => m ≫ p) (OriginalFinalGlobalGlue.ι_toGlobalQuadratic i).symm
+    _ = _ := Category.assoc j toGlobalQuadratic p
+
+theorem overlapFaceSquare (i j : OriginalReducedCoverIndex) :
+    (OriginalFinalGluePairs.leg i j ≫ sectorProjection i) ≫ originalPencil.chart (sectorChartIndex i) =
+      (((OriginalFinalGluePairs.pair i j).hom ≫ OriginalFinalGluePairs.leg j i) ≫ sectorProjection j) ≫
+        originalPencil.chart (sectorChartIndex j) := by
+  let a := OriginalFinalGluePairs.leg i j
+  let b := (OriginalFinalGluePairs.pair i j).hom ≫ OriginalFinalGluePairs.leg j i
+  let c := toGlobalQuadratic ≫ quadraticProjection originalPencil
+  have h (k : OriginalReducedCoverIndex) :
+      sectorProjection k ≫ originalPencil.chart (sectorChartIndex k) =
+        OriginalFinalGlobalGlue.ι k ≫ c := sectorOverOriginal k
+  calc
+    _ = (a ≫ OriginalFinalGlobalGlue.ι i) ≫ c :=
+      (Category.assoc _ _ _).trans ((congrArg (fun m => a ≫ m) (h i)).trans (Category.assoc _ _ _).symm)
+    _ = (b ≫ OriginalFinalGlobalGlue.ι j) ≫ c :=
+      congrArg (fun m => m ≫ c) (OriginalFinalGlobalGlue.overlap_isPullback i j).w
+    _ = _ := ((Category.assoc _ _ _).trans
+      ((congrArg (fun m => b ≫ m) (h j).symm).trans (Category.assoc _ _ _).symm))
+
+def overlapToFace (i j : OriginalReducedCoverIndex) :
+    OriginalFinalGluePairs.Overlap i j ⟶ Overlap (sectorChartIndex i) (sectorChartIndex j) :=
+  (originalPencil.overlap (sectorChartIndex i) (sectorChartIndex j)).lift
+    (OriginalFinalGluePairs.leg i j ≫ sectorProjection i)
+    (((OriginalFinalGluePairs.pair i j).hom ≫ OriginalFinalGluePairs.leg j i) ≫ sectorProjection j)
+    (overlapFaceSquare i j)
+
 def quadraticModel : QuadraticModel originalPencil where
   scheme := Model
   comparison := toGlobalQuadratic
@@ -89,12 +154,31 @@ def quadraticModel : QuadraticModel originalPencil where
     exact OriginalFinalT1.complete.totalSmooth
   sector := OriginalFinalSectors.Model
   sectorInclusion := OriginalFinalGlobalGlue.ι
+  sectorOpen i := inferInstanceAs (IsOpenImmersion (OriginalFinalGlobalGlue.ι i))
+  sectorCovered := OriginalFinalGlobalGlue.cover
+  sectorProjection := sectorProjection
+  sectorOverOriginal := sectorOverOriginal
   overlapScheme := OriginalFinalGluePairs.Overlap
   overlapLeg := OriginalFinalGluePairs.leg
   transition := OriginalFinalGluePairs.pair
   overlapCartesian := OriginalFinalT1.complete.sectorOverlap
+  overlapOpen := OriginalFinalGluePairs.leg_open
+  transitionReverse := OriginalFinalGluePairs.pair_reverse
+  overlapToFace := overlapToFace
+  overlapLeftOnFace i j := (originalPencil.overlap (sectorChartIndex i) (sectorChartIndex j)).lift_fst _ _ _
+  overlapRightOnFace i j :=
+    ((originalPencil.overlap (sectorChartIndex i) (sectorChartIndex j)).lift_snd _ _ _).trans
+      (Category.assoc _ _ _)
   tripleTransition := OriginalFinalGlobalGlue.tripleTransition
+  tripleProjection := OriginalFinalGlobalGlue.tripleTransition_fac
   tripleCocycle := OriginalFinalT1.complete.tripleCocycle
+  normalizationTarget := OriginalFinalNormalizationCharts.targetOpen
+  normalizationTargetAffine := OriginalFinalNormalizationCharts.targetOpen_affine
+  normalizationTargetCovered z := by
+    obtain ⟨i, y, hy⟩ := OriginalFinalNormalizationCharts.chart_cover z
+    exact ⟨i, y, trivial, hy⟩
+  absoluteSections := OriginalFinalAbsoluteNormalization.absoluteSections
+  absoluteSectionsOverBase := OriginalFinalAbsoluteNormalization.absoluteSections_over_base
   normalizationChart i := Spec (OriginalFinalAbsoluteNormalization.AbsoluteRing i)
   normalizationInclusion := OriginalFinalAbsoluteNormalization.chartι
   normalizationCovered := OriginalFinalT1.complete.normalizationCharts
@@ -105,6 +189,12 @@ def quadraticModel : QuadraticModel originalPencil where
   atlasIndex := OriginalFinalAtlas.Index
   atlas := OriginalFinalAtlas.chart
   atlasInclusion := OriginalFinalAtlas.inclusion
+  atlasSector a := a.1
+  atlasInSector a := (OriginalFinalSectors.atlas a.1).f a.2
+  atlasFactor _ := rfl
+  sectorAtlasCovered i x := by
+    obtain ⟨c, y, hy⟩ := OriginalFinalSectors.chart_cover i x
+    exact ⟨⟨i, c⟩, y, rfl, congrArg (OriginalFinalGlobalGlue.ι i) hy⟩
   atlasAffine := fun a => inferInstanceAs (IsAffine (OriginalFinalAtlas.chart a))
   atlasOpen := OriginalFinalT1.complete.sourceOpen
   sourceCovered := OriginalFinalT1.complete.sourceCovered

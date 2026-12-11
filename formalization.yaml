@@ -3,15 +3,19 @@ version: "v0.4"
 project:
   name: "A quadratic model with strict normal crossings for an explicit toric pencil"
   description: >-
-    The construction glues a smooth model of the quadratic base change of
-    an explicit four-dimensional toric pencil. Its atlas covers the full
-    target, including the locus where the exceptional sparse coefficient
-    vanishes. The reduced scheme-theoretic central fiber has strict normal
-    crossings, with the local branches matched to its global irreducible
-    components. The pointed comparison on the original pencil identifies
-    its completed local ring with that of the simultaneous sign quotient
-    and sends the original parameter to minus the quartic divided by the
-    sparse coefficient.
+    An explicit four-dimensional toric pencil has a smooth quadratic model
+    covered by eleven open sectors. Their pairwise intersections are
+    Cartesian, their two projections lie over the specified original
+    face maps, and the triple transitions satisfy the projection and
+    cocycle identities. On an affine cover of the target, the relative
+    normalization has section rings identified over the base with the
+    integral closures in the target rings' total fraction rings.
+    The model covers the target, including the exceptional coefficient-zero
+    locus. Its reduced central fiber has strict normal crossings, with local
+    branches matched to global irreducible components. At the pointed
+    original germ the completed local ring is that of the simultaneous
+    sign quotient, and the original parameter maps to minus the quartic
+    divided by the sparse coefficient.
   authors: ["Juan Pablo Traverso Gianini"]
   responsible_maintainers: ["Juan Pablo Traverso Gianini"]
   license: "Apache-2.0"
@@ -52,17 +56,33 @@ automation:
     retains its original digests alongside hashes of the portable sources.
 
 review:
-  status: "agent-reviewed"
+  status: "unchecked"
   notes: >-
-    The local Lean build and axiom audit covered the joint declaration,
-    the global quadratic atlas, the central fiber, and the pointed parameter
-    map. Independent Comparator verification is pending.
+    The submission records the local Lean build and axiom audit as mechanical
+    checks. The previous Palomar review requested stronger gluing and
+    normalization statements and clearer alignment with the note.
 
 alignment:
   namespace: "E11Palomar"
   statements:
-    - source: "Theorem 2.1 and Proposition 4.1"
+    - source: "Theorem 2.1 (geometric properties, sector gluing, and normalization)"
       lean: "E11Palomar.quadratic_model_and_pointed_germ"
       module: "PalomarSolution.lean"
       status: "proved"
-      note: "The joint declaration compiles and uses only the three axioms listed above."
+      note: >-
+        The compared statement requires a covering sector atlas, Cartesian
+        overlaps over the original pencil's face maps, and compatible triple
+        transitions. It identifies the relative normalization on an affine
+        target cover with the integral closures in the total fraction rings,
+        over the target section maps. PalomarGeometry.quadraticModel supplies
+        the manuscript's sector atlas and transitions as the witness.
+        The statement requires these gluing and normalization properties of
+        the witness. Section 2 of the note specifies its coordinate construction.
+    - source: "Proposition 4.1 (pointed completion and original parameter)"
+      lean: "E11Palomar.quadratic_model_and_pointed_germ"
+      module: "PalomarSolution.lean"
+      status: "proved"
+      note: >-
+        The pointed-germ witness is over the same explicitly specified original
+        pencil as the quadratic model. It records the parameter map on the
+        full polynomial parameter ring.
