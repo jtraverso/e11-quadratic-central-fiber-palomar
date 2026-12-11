@@ -71,12 +71,12 @@ abbrev Coefficients (i : Fin 11) := AddMonoidAlgebra ℂ (chartMonoid i)
 def centralSection (i : Fin 11) : Coefficients i :=
   AddMonoidAlgebra.single ⟨cartierShift i, by
     intro j
-    fin_cases i <;> fin_cases j <;> decide +kernel⟩ 1
+    fin_cases i <;> fin_cases j <;> decide⟩ 1
 
 def sparseSection (i : Fin 11) : Coefficients i :=
   ∑ v : Fin 6, AddMonoidAlgebra.single ⟨support v + cartierShift i, by
     intro j
-    fin_cases i <;> fin_cases v <;> fin_cases j <;> decide +kernel⟩ 1
+    fin_cases i <;> fin_cases v <;> fin_cases j <;> decide⟩ 1
 
 def pencilEquation (i : Fin 11) : Polynomial (Coefficients i) :=
   C (centralSection i) + X * C (sparseSection i)
@@ -165,7 +165,7 @@ theorem cartier_pairing (i : Fin 11) (v : Fin 7) (hv : v ∈ coneRays i) :
     pairing v (cartierShift i) = 1 := by
   obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hv
   rw [pairing_matrix]
-  fin_cases i <;> fin_cases k <;> decide +kernel
+  fin_cases i <;> fin_cases k <;> decide
 
 def shiftDifference (i j : Fin 11) : faceMonoid (commonRays i j) :=
   ⟨cartierShift i - cartierShift j, fun v hv => by
@@ -186,13 +186,13 @@ def transitionMonomial (i j : Fin 11) : (FaceCoefficients i j)ˣ where
     have h : shiftDifference i j + inverseShiftDifference i j = 0 := by
       apply Subtype.ext
       change (_ - _) + (_ - _) = 0
-      abel
+      abel_nf
     simp [AddMonoidAlgebra.single_mul_single, h, AddMonoidAlgebra.one_def]
   inv_val := by
     have h : inverseShiftDifference i j + shiftDifference i j = 0 := by
       apply Subtype.ext
       change (_ - _) + (_ - _) = 0
-      abel
+      abel_nf
     simp [AddMonoidAlgebra.single_mul_single, h, AddMonoidAlgebra.one_def]
 
 theorem overlap_equation (i j : Fin 11) :
@@ -218,7 +218,7 @@ theorem overlap_equation (i j : Fin 11) :
     apply Subtype.ext
     change support v + cartierShift i =
       (cartierShift i - cartierShift j) + (support v + cartierShift j)
-    abel
+    abel_nf
   simp only [pencilEquation, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
     Polynomial.map_X, hA, hB, map_mul]
   ring
