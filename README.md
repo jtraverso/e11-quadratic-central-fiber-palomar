@@ -34,11 +34,13 @@ with integral closures in total fraction rings. It also includes
 coverage over $B=0$, the scheme-theoretic strict normal crossings
 fiber, and the pointed completion on the original base.
 
-The proof supplies the sector schemes and transition maps constructed
-in the note through `PalomarGeometry.quadraticModel`. The compared
-existence statement specifies their geometric properties and
-compatibility over the fixed target face maps. The note gives their
-coordinate presentations. The local axiom audit checks the joint
-declaration against `propext`, `Classical.choice`, and `Quot.sound`.
+The comparison verifies the existential form of Theorem 2.1 together
+with Proposition 4.1. The proof supplies the concrete sector schemes
+and transition maps through `PalomarGeometry.quadraticModel`.
+Identifying the witness with the coordinate construction in Section 2,
+including identifying the overlaps with the full inverse images of
+the common-face opens, is outside the compared statement. The local
+axiom audit checks the joint declaration against `propext`,
+`Classical.choice`, and `Quot.sound`.
 
 The release contains the research note and the local Lean modules imported by the replay, challenge, and solution. To verify an individual source digest, hash its committed Git blob (for example, `git show HEAD:E11Paper1/OriginalFinalT1.lean | sha256sum` in a byte-preserving shell). The manuscript manifest uses the same convention.

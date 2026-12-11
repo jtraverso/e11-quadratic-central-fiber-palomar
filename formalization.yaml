@@ -24,7 +24,7 @@ sources:
   - title: "A Quadratic Model with Strict Normal Crossings for an Explicit Toric Pencil"
     authors: ["Juan Pablo Traverso Gianini"]
     type: "paper"
-    location: "Theorem 2.1 and Proposition 4.1 in 01_manuscript/note-en.pdf"
+    location: "Existential form of Theorem 2.1 and Proposition 4.1 in 01_manuscript/note-en.pdf"
     relationship: "formalizes"
     note: "The source map records the extraction from revision R261 of E11."
 
@@ -65,7 +65,7 @@ review:
 alignment:
   namespace: "E11Palomar"
   statements:
-    - source: "Theorem 2.1 (geometric properties, sector gluing, and normalization)"
+    - source: "Existential form of Theorem 2.1 (geometric properties, sector gluing, and normalization)"
       lean: "E11Palomar.quadratic_model_and_pointed_germ"
       module: "PalomarSolution.lean"
       status: "proved"
@@ -75,9 +75,10 @@ alignment:
         transitions. It identifies the relative normalization on an affine
         target cover with the integral closures in the total fraction rings,
         over the target section maps. PalomarGeometry.quadraticModel supplies
-        the manuscript's sector atlas and transitions as the witness.
-        The statement requires these gluing and normalization properties of
-        the witness. Section 2 of the note specifies its coordinate construction.
+        the concrete sector atlas and transitions in the proof of existence.
+        The identification with the coordinate construction of Section 2,
+        including the identification of overlaps with the full inverse images
+        of the common-face opens, is outside the compared statement.
     - source: "Proposition 4.1 (pointed completion and original parameter)"
       lean: "E11Palomar.quadratic_model_and_pointed_germ"
       module: "PalomarSolution.lean"

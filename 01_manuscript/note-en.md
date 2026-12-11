@@ -132,6 +132,8 @@ The sign action preserves the volume form in dimension four. The toric quotient 
 
 ## 5. Formal correspondence
 
+The Comparator declaration `E11Palomar.quadratic_model_and_pointed_germ` verifies the existential form of Theorem 2.1 together with Proposition 4.1. The declaration requires a covering sector atlas, Cartesian overlaps whose projections factor through the given common faces of the original pencil, and compatible triple transitions. The proof takes the concrete model and its sector schemes and transition maps from `PalomarGeometry.quadraticModel`. Identifying those witnesses with the coordinate presentations of Section 2, and identifying the overlaps with the full inverse images of the common-face opens, are outside the compared statement.
+
 The formal endpoint is `OriginalFinalT1.complete`. Its fiber assertion is `OriginalFinalT1.centralFiber`. The construction uses the explicit pencil charts, the Cartesian sector overlaps, the normalization factorization, and the separate verification of target coverage. The strict normal-crossing assertion uses the reduced fiber and the local component equations for the specified model. The theorem concerns the quadratic construction and its central fiber. It leaves the minimality of the base-change degree to the separate degree-one obstruction.
 
 The lemma `originalE11GlobalOriginCompletionEquiv_parameter` computes the image of the generator in Proposition 4.1. The replay audits it alongside the quartic and polynomial-map lemmas.
