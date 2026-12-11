@@ -1,0 +1,17 @@
+name: E11 Palomar mechanical preflight
+on:
+  push:
+    branches: [codex/e11-palomar-preflight-178b1e8]
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: jtraverso/e11-quadratic-central-fiber-palomar
+      commit: 178b1e89da20bb2ce59e215986b3fd73c713c979
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: e11r2verify0
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
