@@ -108,15 +108,17 @@ theorem sectorOverOriginal (i : OriginalReducedCoverIndex) :
   let k := originalPencil.chart (sectorChartIndex i)
   let r := reducedToOriginal i
   change (f ≫ u ≫ r) ≫ k = j ≫ toGlobalQuadratic ≫ p
-  calc
-    _ = f ≫ u ≫ r ≫ k := (Category.assoc f (u ≫ r) k).trans
+  have h₁ : (f ≫ u ≫ r) ≫ k = f ≫ u ≫ r ≫ k :=
+    (Category.assoc f (u ≫ r) k).trans
       (congrArg (fun m => f ≫ m) (Category.assoc u r k))
-    _ = f ≫ v ≫ p := congrArg (fun m => f ≫ m)
-      ((congrArg (fun m => u ≫ m) (reducedToOriginal_over i)).trans pullback.condition)
-    _ = (f ≫ v) ≫ p := (Category.assoc f v p).symm
-    _ = (j ≫ toGlobalQuadratic) ≫ p :=
-      congrArg (fun m => m ≫ p) (OriginalFinalGlobalGlue.ι_toGlobalQuadratic i).symm
-    _ = _ := Category.assoc j toGlobalQuadratic p
+  have h₂ : u ≫ r ≫ k = u ≫ g :=
+    congrArg (fun m => u ≫ m) (reducedToOriginal_over i)
+  have h₃ : u ≫ g = v ≫ p := pullback.condition
+  have h₄ : f ≫ v = j ≫ toGlobalQuadratic :=
+    (OriginalFinalGlobalGlue.ι_toGlobalQuadratic i).symm
+  exact h₁.trans ((congrArg (fun m => f ≫ m) (h₂.trans h₃)).trans
+    ((Category.assoc f v p).symm.trans
+      ((congrArg (fun m => m ≫ p) h₄).trans (Category.assoc j toGlobalQuadratic p))))
 
 theorem overlapFaceSquare (i j : OriginalReducedCoverIndex) :
     (OriginalFinalGluePairs.leg i j ≫ sectorProjection i) ≫ originalPencil.chart (sectorChartIndex i) =
